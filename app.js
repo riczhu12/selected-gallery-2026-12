@@ -8,9 +8,6 @@
   let key = null;
   let order = [...byDate];
   let current = 0;
-  let editing = false;
-  let movingId = null;
-  let draggingId = null;
   let touchX = null;
   const base64 = value => Uint8Array.from(atob(value), c => c.charCodeAt(0));
   const file = (id, kind) => `${config.assetBase}/${id}-${kind}.bin`;
@@ -41,48 +38,18 @@
       if (validOrder(saved)) order = saved;
     } catch { /* Keep modified-date order if GitHub is briefly unavailable. */ }
   }
-  function updateSaveLink() {
-    const body = 'ALBUM_ORDER_V1\n' + JSON.stringify(order);
-    const url = new URL(`https://github.com/${config.owner}/${config.repo}/issues/new`);
-    url.searchParams.set('title','Album order update');
-    url.searchParams.set('body',body);
-    $('save-order').href = url.href;
-  }
-  function moveTo(id, destination) {
-    const from = order.indexOf(id);
-    if (from < 0) return;
-    order.splice(from,1);
-    order.splice(Math.max(0,Math.min(order.length,destination)),0,id);
-    draw();
-    $('edit-status').textContent = '顺序已调整。点「提交到 GitHub 保存」，再在 GitHub 页面提交预填好的议题。';
-  }
   function draw() {
     const grid = $('grid');
     grid.replaceChildren();
     order.forEach((id,index) => {
-      const tile = document.createElement('div');
-      tile.className = 'tile';
-      tile.draggable = editing;
-      const openButton = document.createElement('button');
-      openButton.type = 'button'; openButton.className = 'photo-open'; openButton.setAttribute('aria-label',`查看第 ${index+1} 张照片`);
+      const tile = document.createElement('button');
+      tile.type = 'button'; tile.className = 'tile'; tile.setAttribute('aria-label',`查看第 ${index+1} 张照片`);
       const image = document.createElement('img'); image.alt = `第 ${index+1} 张照片`; image.loading = 'lazy'; image.draggable = false;
       const label = document.createElement('span'); label.textContent = `${index+1} · ${new Date(photoMap.get(id).modifiedTime).toLocaleDateString('zh-CN',{timeZone:'Asia/Tokyo'})}`;
-      openButton.append(image,label); openButton.addEventListener('click',()=>open(id));
-      const position = document.createElement('span'); position.className = 'position'; position.textContent = `第 ${index+1} 张`;
-      const moveButton = document.createElement('button'); moveButton.type = 'button'; moveButton.className = 'move-button'; moveButton.textContent = '移至…';
-      moveButton.addEventListener('click',()=>{ movingId=id; $('move-position').value=String(index+1); $('move-dialog').showModal(); $('move-position').focus(); });
-      tile.append(openButton,position,moveButton); grid.append(tile);
+      tile.append(image,label); tile.addEventListener('click',()=>open(id)); grid.append(tile);
       imageUrl(id,'thumb').then(url=>image.src=url).catch(()=>{image.alt=`第 ${index+1} 张照片加载失败`});
-      if (editing) {
-        tile.addEventListener('dragstart',event=>{draggingId=id;tile.classList.add('dragging');event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',id)});
-        tile.addEventListener('dragend',()=>{draggingId=null;tile.classList.remove('dragging')});
-        tile.addEventListener('dragover',event=>{event.preventDefault();tile.classList.add('drag-over')});
-        tile.addEventListener('dragleave',()=>tile.classList.remove('drag-over'));
-        tile.addEventListener('drop',event=>{event.preventDefault();tile.classList.remove('drag-over');const source=draggingId||event.dataTransfer.getData('text/plain');if(source&&source!==id){const target=order.indexOf(id),from=order.indexOf(source);moveTo(source,from<target?target-1:target)}});
-      }
     });
     $('count').textContent = `${order.length} 张照片`;
-    updateSaveLink();
   }
   async function show() {
     const id = order[current];
@@ -106,11 +73,6 @@
       $('password').value=''; $('lock').hidden=true; $('album').hidden=false; draw();
     } catch { key=null; $('status').textContent='口令不正确，或网络暂时无法读取相册。'; $('unlock').disabled=false; }
   });
-  $('edit').addEventListener('click',()=>{editing=!editing;$('album').classList.toggle('editing',editing);$('edit-panel').hidden=!editing;$('edit').textContent=editing?'退出编辑':'调整顺序';draw()});
-  $('exit-edit').addEventListener('click',()=>{$('edit').click()});
-  $('by-date').addEventListener('click',()=>{order=[...byDate];draw();$('edit-status').textContent='已按 Drive 修改时间从新到旧重排。提交到 GitHub 后，所有访客都会看到这个顺序。'});
-  $('move-cancel').addEventListener('click',()=>$('move-dialog').close());
-  $('move-confirm').addEventListener('click',()=>{const n=Number($('move-position').value);if(Number.isInteger(n)&&n>=1&&n<=order.length&&movingId)moveTo(movingId,n-1);$('move-dialog').close()});
   $('close').addEventListener('click',close); $('prev').addEventListener('click',()=>step(-1)); $('next').addEventListener('click',()=>step(1));
   $('viewer').addEventListener('click',event=>{if(event.target===$('viewer'))close()});
   $('viewer').addEventListener('touchstart',event=>{touchX=event.touches[0]?.clientX??null},{passive:true});

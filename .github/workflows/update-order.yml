@@ -1,0 +1,34 @@
+name: Update album order
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  update:
+    if: github.event.issue.user.login == github.repository_owner && github.event.issue.title == 'Album order update'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Validate and apply order
+        run: node scripts/apply-order.cjs
+      - name: Commit order
+        run: |
+          if git diff --quiet -- order.json; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add order.json
+          git commit -m 'Update album order'
+          git push origin main
+      - name: Confirm update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue comment "${{ github.event.issue.number }}" --body '顺序已保存。相册将在 GitHub Pages 更新后显示新顺序。'
+          gh issue close "${{ github.event.issue.number }}"

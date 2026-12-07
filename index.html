@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+  <title>选图相册</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <section id="lock" class="lock">
+      <div class="lock-card">
+        <p class="eyebrow">Private photo collection</p>
+        <h1>选图相册</h1>
+        <p class="intro">输入相册口令，查看 76 张照片。</p>
+        <form id="unlock-form">
+          <label for="password">相册口令</label>
+          <div class="form-row"><input id="password" type="password" autocomplete="off" spellcheck="false" required><button id="unlock" type="submit">打开相册</button></div>
+        </form>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+        <p class="hint">照片在浏览器中解密。关闭或刷新页面后需重新输入口令。</p>
+      </div>
+    </section>
+    <section id="album" class="album" hidden>
+      <header class="top"><p class="eyebrow">Photo collection</p><h1>选图相册</h1><p class="intro">按 Drive 修改时间从新到旧排列。点击图片放大查看。</p></header>
+      <div class="bar"><span id="count">76 张照片</span><button id="edit" type="button">调整顺序</button></div>
+      <div id="edit-panel" class="edit-panel" hidden>
+        <p>拖动图片调整顺序；手机上点「移至」可指定位置。只有仓库所有者 <strong>riczhu12</strong> 能把顺序保存到相册。</p>
+        <div class="edit-actions"><button id="by-date" type="button">按修改时间重排</button><a id="save-order" target="_blank" rel="noopener noreferrer">提交到 GitHub 保存</a><button id="exit-edit" type="button">完成编辑</button></div>
+        <p id="edit-status" role="status" aria-live="polite">调整后点「提交到 GitHub 保存」，在打开的页面提交预填好的议题。网站通常会在几分钟内更新。</p>
+      </div>
+      <div class="grid" id="grid" aria-label="照片列表"></div>
+      <footer>请仅将链接和口令发给你信任的人。</footer>
+    </section>
+  </main>
+  <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="照片查看器" hidden>
+    <div class="viewer-head"><span id="caption"></span><button id="close" type="button" aria-label="关闭">×</button></div>
+    <div class="stage"><button class="nav prev" id="prev" type="button" aria-label="上一张">‹</button><img id="full" alt=""><button class="nav next" id="next" type="button" aria-label="下一张">›</button></div>
+  </div>
+  <dialog id="move-dialog"><h2>移动照片</h2><label for="move-position">移到第几张？</label><input id="move-position" type="number" min="1" max="76" inputmode="numeric"><div class="dialog-actions"><button id="move-cancel" type="button">取消</button><button id="move-confirm" type="button">移动</button></div></dialog>
+  <script src="config-4f11a54c55f25096.js"></script>
+  <script src="app-4f11a54c55f25096.js"></script>
+</body>
+</html>
